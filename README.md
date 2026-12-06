@@ -2,6 +2,8 @@
 
 Boot Budget is a host-side release check for QNX 8.0 image filesystems (IFS). It compares a candidate against an approved `dumpifs` listing, measures the actual candidate artifact in bytes, and fails when the image exceeds its size limit or a required path disappears.
 
+The QNX 8.0 SDK demo shows `mkifs` building an oversized image, `dumpifs` inspecting it, and Boot Budget passing the smaller rebuild. [Watch the demo on YouTube](https://www.youtube.com/watch?v=G2IUXGOBsVU).
+
 ## Run the demo
 
 Install Node.js 20 or newer, then run from this directory on Windows or Linux.
