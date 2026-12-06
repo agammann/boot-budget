@@ -29,7 +29,7 @@ Use a licensed **QNX SDP 8.0** host on Windows or Linux. Initialize the SDP envi
    ```json
    {
      "maxImageBytes": 16777216,
-     "requiredPaths": ["/proc/boot/procnto-smp-instr", "/proc/boot/.script"]
+     "requiredPaths": ["/proc/boot/procnto-smp-instr", "/proc/boot/startup.sh"]
    }
    ```
 
@@ -54,10 +54,10 @@ Add `--json` to archive the versioned report with all changes, exact byte counts
 
 The limit uses the shipped file's length, including compression, headers, and padding present in that artifact. Per-entry deltas come from `dumpifs` and help find contributors. Compression and alignment can make the stored artifact delta differ from the sum of listed file deltas. A same-size content change is outside the scope of the default listing. [QNX image storage](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/ipl/ipl_image_storage.html)
 
-Boot Budget expects complete default `Offset Size Name` output with the final image checksum row. It reads UTF-8 or BOM-marked UTF-16 exports. Verbose, MD5, CSV, partially filtered, and extraction output are outside this input format. For a post-processing format that `dumpifs` cannot read, retain the unfiltered listing from the same build and pass it with the final artifact via `--listing`. [dumpifs caveats](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/d/dumpifs.html)
+Boot Budget accepts complete default `dumpifs` listings with either the documented `Offset Size Name` columns and `Checksums` footer or the SDK’s `Offset Size Entry Name` columns and image trailer. It reads UTF-8 or BOM-marked UTF-16 exports. For a post-processing format that `dumpifs` cannot read, retain the unfiltered listing from the same build and pass it with the final artifact via `--listing`. [dumpifs caveats](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/d/dumpifs.html)
 
 ## Verify
 
-Run `node --test` to check parsing, policy evaluation, and CLI exit statuses. The bundled demo works on a Windows host with synthetic data. The licensed QNX 8.0 SDK replay is pending live verification.
+Run `node --test` to check parsing, policy evaluation, and CLI exit statuses. The bundled Windows demo uses synthetic data. The [licensed SDK replay](demo/qnx-replay.md) was verified with real `mkifs` builds and live `dumpifs` output. The 459,172-byte candidate failed the 197,028-byte limit. The 131,492-byte rebuild passed. A third, under-budget build failed because `/etc/boot.conf` was absent.
 
 [MIT license](LICENSE)

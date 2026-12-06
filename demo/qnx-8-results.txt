@@ -1,0 +1,203 @@
+Boot Budget | QNX SDP 8.0 verification
+
+SDK-generated IFS images, all measured in bytes.
+Baseline: 65,956 | Budget: 197,028
+Oversized: 459,172 | Exit 1 | 262,144 over budget
+Fixed: 131,492 | Exit 0 | 65,536 of headroom
+Missing required /etc/boot.conf: 131,396 | Exit 1 despite being under budget
+Live and saved-listing reports had the same results.
+
+candidate.ifs | SDK dumpifs output
+  Offset     Size    Entry Name
+       0       5c     ---- Image-header
+      5c       f0     ---- Image-directory
+    ----     ----     ---- Root-dirent
+    ----     ----     ---- etc
+   7014c       13     ---- etc/boot.conf
+    ----     ----     ---- proc
+    ----     ----     ---- proc/boot
+     14c    70000     ---- proc/boot/diagnostics.bundle
+   70160       44     ---- Image-trailer
+Image SHA512=bc68f836e10b51a1d1a469ba6fe5f8527cf9ec25d0e48d2b9788b76aba83421d7d219c22b82e9cd275814d724a7dcbdaa21a6926fa563e08c511a523c43b65a4
+Image cksum=0x9f0fc918
+
+candidate.ifs | Boot Budget JSON
+{
+  "schemaVersion": 1,
+  "passed": false,
+  "artifact": {
+    "name": "candidate.ifs",
+    "sizeBytes": 459172,
+    "baselineSizeBytes": 65956,
+    "listingSource": "dumpifs",
+    "deltaBytes": 393216,
+    "limitBytes": 197028,
+    "headroomBytes": -262144
+  },
+  "manifests": {
+    "baselineEntries": 6,
+    "candidateEntries": 6,
+    "baselineMountpoint": null,
+    "candidateMountpoint": null
+  },
+  "requiredPaths": [
+    {
+      "path": "/etc/boot.conf",
+      "present": true
+    }
+  ],
+  "changes": [
+    {
+      "path": "/proc/boot/diagnostics.bundle",
+      "change": "grown",
+      "before": {
+        "path": "/proc/boot/diagnostics.bundle",
+        "kind": "file",
+        "sizeBytes": 65536
+      },
+      "after": {
+        "path": "/proc/boot/diagnostics.bundle",
+        "kind": "file",
+        "sizeBytes": 458752
+      },
+      "deltaBytes": 393216
+    }
+  ]
+}
+
+fixed.ifs | SDK dumpifs output
+  Offset     Size    Entry Name
+       0       5c     ---- Image-header
+      5c       f0     ---- Image-directory
+    ----     ----     ---- Root-dirent
+    ----     ----     ---- etc
+   2014c       13     ---- etc/boot.conf
+    ----     ----     ---- proc
+    ----     ----     ---- proc/boot
+     14c    20000     ---- proc/boot/diagnostics.bundle
+   20160       44     ---- Image-trailer
+Image SHA512=68c5e9e84c80c0622785963636e8dfbb25dc84a132d1a7129f38002c9c4604f4c169f282e45fedc6136f3032d73a0707054e611161c8f02aecb000feea9cba3c
+Image cksum=0x2667493d
+
+fixed.ifs | Boot Budget JSON
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "artifact": {
+    "name": "fixed.ifs",
+    "sizeBytes": 131492,
+    "baselineSizeBytes": 65956,
+    "listingSource": "dumpifs",
+    "deltaBytes": 65536,
+    "limitBytes": 197028,
+    "headroomBytes": 65536
+  },
+  "manifests": {
+    "baselineEntries": 6,
+    "candidateEntries": 6,
+    "baselineMountpoint": null,
+    "candidateMountpoint": null
+  },
+  "requiredPaths": [
+    {
+      "path": "/etc/boot.conf",
+      "present": true
+    }
+  ],
+  "changes": [
+    {
+      "path": "/proc/boot/diagnostics.bundle",
+      "change": "grown",
+      "before": {
+        "path": "/proc/boot/diagnostics.bundle",
+        "kind": "file",
+        "sizeBytes": 65536
+      },
+      "after": {
+        "path": "/proc/boot/diagnostics.bundle",
+        "kind": "file",
+        "sizeBytes": 131072
+      },
+      "deltaBytes": 65536
+    }
+  ]
+}
+
+missing.ifs | SDK dumpifs output
+  Offset     Size    Entry Name
+       0       5c     ---- Image-header
+      5c       a4     ---- Image-directory
+    ----     ----     ---- Root-dirent
+    ----     ----     ---- proc
+    ----     ----     ---- proc/boot
+     100    20000     ---- proc/boot/diagnostics.bundle
+   20100       44     ---- Image-trailer
+Image SHA512=83f1b80146b4c641e3511dec93cb85aff795c864d4fe0bef86d91a6dd25ea671d7b76ec773c12976af46a60deb88325b15c5bd2407f4b834e632acafed66981a
+Image cksum=0xdb6479a2
+
+missing.ifs | Boot Budget JSON
+{
+  "schemaVersion": 1,
+  "passed": false,
+  "artifact": {
+    "name": "missing.ifs",
+    "sizeBytes": 131396,
+    "baselineSizeBytes": 65956,
+    "listingSource": "dumpifs",
+    "deltaBytes": 65440,
+    "limitBytes": 197028,
+    "headroomBytes": 65632
+  },
+  "manifests": {
+    "baselineEntries": 6,
+    "candidateEntries": 4,
+    "baselineMountpoint": null,
+    "candidateMountpoint": null
+  },
+  "requiredPaths": [
+    {
+      "path": "/etc/boot.conf",
+      "present": false
+    }
+  ],
+  "changes": [
+    {
+      "path": "/proc/boot/diagnostics.bundle",
+      "change": "grown",
+      "before": {
+        "path": "/proc/boot/diagnostics.bundle",
+        "kind": "file",
+        "sizeBytes": 65536
+      },
+      "after": {
+        "path": "/proc/boot/diagnostics.bundle",
+        "kind": "file",
+        "sizeBytes": 131072
+      },
+      "deltaBytes": 65536
+    },
+    {
+      "path": "/etc/boot.conf",
+      "change": "removed",
+      "before": {
+        "path": "/etc/boot.conf",
+        "kind": "file",
+        "sizeBytes": 19
+      },
+      "after": null,
+      "deltaBytes": -19
+    },
+    {
+      "path": "/etc",
+      "change": "removed",
+      "before": {
+        "path": "/etc",
+        "kind": "directory",
+        "sizeBytes": 0
+      },
+      "after": null,
+      "deltaBytes": 0
+    }
+  ]
+}
+

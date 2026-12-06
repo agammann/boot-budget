@@ -1,6 +1,6 @@
 # Replay with QNX SDP 8.0
 
-This optional replay uses a licensed QNX SDP 8.0 toolchain to generate and inspect a data-only IFS. It omits bootstrap and startup components, so no guest or target hardware is needed. Run the commands from a Bash shell with `mkifs`, `dumpifs`, and Node.js on your path. The supplied no-SDK demo is the flow verified in this workspace. [QNX OS images](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/os_images/images_about.html) · [mkifs reference](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html)
+This replay was verified with a licensed QNX SDP 8.0 toolchain. It builds a data-only IFS for inspection on the development host. Run the commands from a Bash shell with `mkifs`, `dumpifs`, and Node.js on your path. [QNX OS images](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/os_images/images_about.html) · [mkifs reference](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html)
 
 From the repository root, prepare a new scratch directory and build the baseline. The relative host file in the buildfile becomes `/proc/boot/diagnostics.bundle` in the image. [Specifying target paths](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/nto_files_target.html)
 
@@ -35,3 +35,5 @@ node -e 'require("node:fs").writeFileSync("diagnostics.bundle", Buffer.alloc(128
 mkifs -nn replay.build fixed.ifs
 node ../boot-budget.mjs check --baseline baseline.txt --baseline-image baseline.ifs --image fixed.ifs --policy boot-budget.json
 ```
+
+[Recorded QNX SDP 8.0 listings and gate reports](qnx-8-results.txt)

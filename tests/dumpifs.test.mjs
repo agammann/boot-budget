@@ -47,7 +47,7 @@ test('reads a non-bootable filesystem with CRLF and an optional UTF-8 BOM', () =
 });
 
 test('rejects a truncated or reordered listing', () => {
-  assert.throws(() => parseDumpifs(bootListing.split('\n').slice(0, -1).join('\n')), /Incomplete.*Checksums/);
+  assert.throws(() => parseDumpifs(bootListing.split('\n').slice(0, -1).join('\n')), /Incomplete.*checksum/);
   assert.throws(() => parseDumpifs(bootListing.replace('      3b8      160  Image-directory\n', '')), /line 6:.*Image-directory/);
   assert.throws(() => parseDumpifs(`${bootListing}\n${bootListing}`), /line 15:.*after the checksum/);
 });
@@ -64,4 +64,49 @@ test('rejects malformed entries, control characters, duplicates, and unsafe byte
 test('requires plain dumpifs table output without a prompt or verbose sections', () => {
   assert.throws(() => parseDumpifs(`$ dumpifs release.ifs\n${bootListing}`), /line 1:.*heading/);
   assert.throws(() => parseDumpifs(bootListing.replace('      160      200  startup.*', 'preboot_size=0x20')), /line 4:.*Expected/);
+});
+
+const sdkListing = [
+  '  Offset     Size    Entry Name',
+  '       0       5c     ---- Image-header mountpoint=/firmware',
+  '      5c       80     ---- Image-directory',
+  '    ----     ----     ---- Root-dirent',
+  '      dc       2b     ---- etc/boot config',
+  '    ----       10     ---- bin/bootcfg -> /etc/boot config',
+  '     108       44     ---- Image-trailer',
+  `Image SHA512=${'a2'.repeat(64)}`,
+  'Image cksum=0x8032c8ef',
+];
+
+const sdkBootListing = [
+  sdkListing[0],
+  '       0      200        0 *.boot',
+  '     200      100     ---- Startup-header flags1=0x21 flags2=0 paddr_bias=0',
+  '     300      540 ffff800000000300 startup.*',
+  ...sdkListing.slice(1),
+  `Startup SHA512=${'bf'.repeat(64)}`,
+  'Startup cksum=0x4433215b',
+];
+
+test('reads the SDK default data-only and bootable listing formats', () => {
+  const expected = {
+    mountpoint: '/firmware',
+    entries: [
+      { path: '/', kind: 'directory', sizeBytes: 0 },
+      { path: '/etc/boot config', kind: 'file', sizeBytes: 43 },
+      { path: '/bin/bootcfg', kind: 'symlink', sizeBytes: 16, target: '/etc/boot config' },
+    ],
+  };
+  assert.deepEqual(parseDumpifs(sdkListing.join('\n')), expected);
+  assert.deepEqual(parseDumpifs(sdkBootListing.join('\n')), expected);
+});
+
+test('requires the SDK trailer and each relevant checksum record in order', () => {
+  assert.throws(() => parseDumpifs(sdkListing.slice(0, -1).join('\n')), /Incomplete.*checksum/);
+  assert.throws(() => parseDumpifs(sdkBootListing.slice(0, -2).join('\n')), /Incomplete.*checksum/);
+  assert.throws(() => parseDumpifs(sdkListing.toSpliced(6, 1).join('\n')), /line 7:/);
+  assert.throws(() => parseDumpifs(sdkListing.toSpliced(7, 1, 'Image SHA512=aabb').join('\n')), /line 8:.*Image SHA512/);
+  assert.throws(() => parseDumpifs(sdkListing.toSpliced(7, 2, sdkListing[8], sdkListing[7]).join('\n')), /line 8:.*Image SHA512/);
+  assert.throws(() => parseDumpifs(sdkListing.toSpliced(4, 1, 'dc 2b G20 etc/config').join('\n')), /line 5:.*columns/);
+  assert.throws(() => parseDumpifs(sdkListing.toSpliced(5, 1, '---- 10 810 bin/bootcfg -> x').join('\n')), /line 6:.*entry address/);
 });

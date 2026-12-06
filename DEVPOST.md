@@ -14,8 +14,8 @@ In the synthetic Windows demo, a diagnostics bundle pushes a release to 1.25 MiB
 
 ## QNX 8.0 evidence
 
-- `lib/dumpifs.mjs` parses the documented QNX 8.0 `Offset Size Name` listing with hexadecimal sizes, IFS metadata, directories, and symlinks.
+- `lib/dumpifs.mjs` parses the documented QNX 8.0 listing and the installed SDK’s `Entry` column and trailer. Both formats include hexadecimal sizes, directory entries, and links.
 - `boot-budget.mjs` can invoke the SDP's `dumpifs` against the candidate image itself and check the length of that artifact.
-- `README.md` records the QNX SDP 8.0 `mkifs` and `dumpifs` workflow for an existing target buildfile. The host workflow was tested with synthetic inputs. The licensed SDK replay is pending.
+- `README.md` records the QNX SDP 8.0 `mkifs` and `dumpifs` workflow. In a live SDK replay, a 459,172-byte image failed a 197,028-byte policy. The 131,492-byte rebuild passed. A separate under-budget image failed because a required file was absent.
 
 A public open-source repository and public YouTube demo URL are required for the actual entry. [Official rules](https://qnx.devpost.com/rules)
