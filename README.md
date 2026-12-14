@@ -44,6 +44,15 @@ Use a licensed **QNX SDP 8.0** host on Windows or Linux. Initialize the SDP envi
 
    Use `--dumpifs /path/to/dumpifs` for a different SDK installation. To check off the SDK host, export the complete candidate listing with `dumpifs candidate.ifs > candidate.txt`, then add `--listing candidate.txt`. Keep the listing and the exact artifact paired in your CI storage. A saved listing is trusted as supplied. [mkifs](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html) · [dumpifs](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/d/dumpifs.html)
 
+## Check a saved listing in CI
+
+On a Node.js 20+ runner without the QNX SDK, use the candidate image and listing from the same build. Run this as the last command in the step so a nonzero exit code fails the job.
+
+```sh
+node boot-budget.mjs check --baseline baseline.txt --baseline-image baseline.ifs \
+  --image candidate.ifs --listing candidate.txt --policy boot-budget.json --json > report.json
+```
+
 ## Read the result
 
 | Exit code | Meaning |
