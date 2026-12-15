@@ -105,6 +105,7 @@ async function main(args) {
     runCheck(folder, 'oversized', 1);
     console.log('\n2. Rebuild replaces it with the smaller boot-time diagnostics bundle');
     runCheck(folder, 'fixed', 0);
+    console.log('Copy the CI command at https://github.com/agammann/boot-budget/blob/main/README.md#check-a-saved-listing-in-ci');
     if (keep) console.log(`\nSaved the demo artifacts and policy in ${folder}`);
   } finally {
     if (!keep) await cleanup(folder);

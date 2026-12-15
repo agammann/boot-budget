@@ -12,7 +12,7 @@ Install Node.js 20 or newer, then run from this directory on Windows or Linux.
 node demo/run.mjs
 ```
 
-The demo generates a baseline, a candidate, and a fixed build. A 1.25 MiB candidate **fails** a 1 MiB limit. The diff points to `/proc/boot/diagnostics.bundle`, which grew from 64 KiB to 448 KiB. The fixed artifact keeps a smaller bundle and **passes** at 960 KiB, leaving 64 KiB of headroom. The runner checks both process exit codes and exits successfully only when it observes the expected failure and recovery.
+The demo generates a baseline, a candidate, and a fixed build. A 1.25 MiB candidate **fails** a 1 MiB limit. The diff points to `/proc/boot/diagnostics.bundle`, which grew from 64 KiB to 448 KiB. The fixed artifact keeps a smaller bundle and **passes** at 960 KiB, leaving 64 KiB of headroom. [Copy the CI command](#check-a-saved-listing-in-ci). The runner checks both process exit codes and exits successfully only when it observes the expected failure and recovery.
 
 The demo uses labeled synthetic artifacts and listings in the documented QNX format. It runs with Node.js alone. To retain its input files, run `node demo/run.mjs --keep demo-output` with a new directory. For a data-only IFS built with `mkifs`, see [the licensed SDK replay](demo/qnx-replay.md).
 
