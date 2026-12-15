@@ -16,6 +16,8 @@ The demo generates a baseline, a candidate, and a fixed build. A 1.25 MiB candid
 
 The demo uses labeled synthetic artifacts and listings in the documented QNX format. It runs with Node.js alone. To retain its input files, run `node demo/run.mjs --keep demo-output` with a new directory. For a data-only IFS built with `mkifs`, see [the licensed SDK replay](demo/qnx-replay.md).
 
+In `demo-output`, `baseline.synthetic.dumpifs.txt` stands in for the output of `dumpifs baseline.ifs > baseline.txt`. For `dumpifs candidate.ifs > candidate.txt`, the demo passes `oversized.synthetic.dumpifs.txt` to `--listing` on the first run and `fixed.synthetic.dumpifs.txt` on the second.
+
 ## Check a QNX 8.0 build
 
 Use a licensed **QNX SDP 8.0** host on Windows or Linux. Initialize the SDP environment so `mkifs` and `dumpifs` are on `PATH`. Use the buildfile for your target. An x86-64 QNX 8.0 QEMU target is suitable for testing the resulting image. The gate itself runs on the host. [QNX SDP setup](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html) · [Building an OS image](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/os_images/image_build.html)
