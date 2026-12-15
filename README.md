@@ -18,6 +18,8 @@ The demo uses labeled synthetic artifacts and listings in the documented QNX for
 
 In `demo-output`, `baseline.synthetic.dumpifs.txt` stands in for the output of `dumpifs baseline.ifs > baseline.txt`. For `dumpifs candidate.ifs > candidate.txt`, the demo passes `oversized.synthetic.dumpifs.txt` to `--listing` on the first run and `fixed.synthetic.dumpifs.txt` on the second.
 
+For size checks, `baseline.synthetic.bin` stands in for `baseline.ifs` (`--baseline-image`). The two builds use `oversized.synthetic.bin` and `fixed.synthetic.bin` in turn for `candidate.ifs` (`--image`). Both use `boot-budget.json` (`--policy`) for the 1 MiB limit and three required paths.
+
 ## Check a QNX 8.0 build
 
 Use a licensed **QNX SDP 8.0** host on Windows or Linux. Initialize the SDP environment so `mkifs` and `dumpifs` are on `PATH`. Use the buildfile for your target. An x86-64 QNX 8.0 QEMU target is suitable for testing the resulting image. The gate itself runs on the host. [QNX SDP setup](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html) · [Building an OS image](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/os_images/image_build.html)
