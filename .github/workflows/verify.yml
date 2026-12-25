@@ -3,6 +3,7 @@ name: CLI tests and synthetic saved listings
 on:
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: read
