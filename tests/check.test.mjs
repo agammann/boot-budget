@@ -44,6 +44,16 @@ test('the CLI measures the artifact, decodes BOM-marked Windows exports, and acc
   assert.equal(report.passed, true);
 });
 
+test('a trailing space in a listed filename cannot satisfy an exact required path', (t) => {
+  const { policy, args } = cliFixture(t, listing(['a0 13 etc/boot.conf ']));
+  writeFileSync(policy, JSON.stringify({ maxImageBytes: 2048, requiredPaths: ['/etc/boot.conf'] }));
+  const result = spawnSync(process.execPath, [executable, ...args], { encoding: 'utf8' });
+  assert.equal(result.status, 1, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.deepEqual(report.requiredPaths, [{ path: '/etc/boot.conf', present: false }]);
+  assert.ok(report.changes.some(({ path }) => path === '/etc/boot.conf '));
+});
+
 test('the CLI rejects duplicate size limits before a larger limit can override the first', (t) => {
   const { policy, args } = cliFixture(t, listing(['a0 10 proc/boot/startup-task']));
   for (const key of ['maxImageBytes', 'max\\u0049mageBytes']) {
