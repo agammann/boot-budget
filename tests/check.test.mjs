@@ -44,6 +44,17 @@ test('the CLI measures the artifact, decodes BOM-marked Windows exports, and acc
   assert.equal(report.passed, true);
 });
 
+test('the CLI rejects duplicate size limits before a larger limit can override the first', (t) => {
+  const { policy, args } = cliFixture(t, listing(['a0 10 proc/boot/startup-task']));
+  for (const key of ['maxImageBytes', 'max\\u0049mageBytes']) {
+    writeFileSync(policy, `{"maxImageBytes":512,"${key}":2048}`);
+    const result = spawnSync(process.execPath, [executable, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /Duplicate policy field "maxImageBytes"/);
+    assert.equal(result.stdout, '');
+  }
+});
+
 test('the artifact may be small and still fail after a required image path is removed', (t) => {
   const { policy, args } = cliFixture(t, listing(['a0 50 proc/boot/another-task']));
   writeFileSync(policy, JSON.stringify({ maxImageBytes: 2048, requiredPaths: ['/proc/boot/startup-task'] }));
@@ -101,6 +112,15 @@ test('reports link retargeting and type changes separately from listed file grow
   assert.deepEqual(report.changes.map(({ change, deltaBytes }) => [change, deltaBytes]), [
     ['grown', 15], ['type-changed', 8], ['retargeted', 0],
   ]);
+});
+
+test('policy keys are compared after decoding escapes and only within the policy object', () => {
+  const duplicate = '{"required\\u0050aths":["/boot"],"maxImageBytes":64,"requiredPaths" : []}';
+  assert.throws(() => parsePolicy(duplicate), /Duplicate policy field "requiredPaths"/);
+  assert.throws(() => parsePolicy('{"maxImageBytes":{"maxImageBytes":64}}'), /positive integer/);
+  const path = '/config/"maxImageBytes":64';
+  const policy = parsePolicy(`{"max\\u0049mageBytes":64,"requiredPaths":[${JSON.stringify(path)}]}`);
+  assert.deepEqual(policy, { maxImageBytes: 64, requiredPaths: [path] });
 });
 
 test('rejects unknown policy keys, fractional limits, and noncanonical paths', () => {
