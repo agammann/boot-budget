@@ -6,6 +6,8 @@ The QNX 8.0 SDK demo shows `mkifs` building an oversized image, `dumpifs` inspec
 
 ## Run the demo
 
+**[Compare the builds in your browser](https://project-demos.alx21.chatgpt.site/boot-budget/)**. Try the smaller build, then remove a required path to see why an image can fail even when it fits.
+
 Install Node.js 20 or newer, then run from this directory on Windows or Linux.
 
 ```sh
@@ -39,6 +41,8 @@ Use a licensed **QNX SDP 8.0** host on Windows or Linux. Initialize the SDP envi
    }
    ```
 
+   Each policy key may appear only once. Boot Budget decodes JSON escapes before comparing names, so using both `maxImageBytes` and `max\u0049mageBytes` is a policy error (exit `2`).
+
 3. Build a candidate and run the gate. The gate invokes `dumpifs` on this candidate by default. `--baseline-image` is optional and adds the exact stored-byte change from the baseline.
 
    ```sh
@@ -50,7 +54,7 @@ Use a licensed **QNX SDP 8.0** host on Windows or Linux. Initialize the SDP envi
 
 ## Check a saved listing in CI
 
-On a Node.js 20+ runner without the QNX SDK, use the candidate image and listing from the same build. Run this as the last command in the step so a nonzero exit code fails the job.
+On a Node.js 20+ runner without the QNX SDK, you need both the saved candidate listing and its matching artifact file. Boot Budget reads paths from the listing and measures bytes from the file. It cannot verify that the two match. Run this as the last command in the step so a nonzero exit code fails the job.
 
 ```sh
 node boot-budget.mjs check --baseline baseline.txt --baseline-image baseline.ifs \
