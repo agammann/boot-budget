@@ -101,6 +101,14 @@ test('reads the SDK default data-only and bootable listing formats', () => {
   assert.deepEqual(parseDumpifs(sdkBootListing.join('\n')), expected);
 });
 
+test('preserves trailing filename whitespace in SDK rows while ignoring metadata padding', () => {
+  const listing = sdkListing.map((line) => line + '  ');
+  listing.splice(4, 2, '   ---- ---- ---- etc  ', '     dc 13 ---- etc/boot.conf', '     f0 13 ---- etc/boot.conf\u00a0');
+  const { entries, mountpoint } = parseDumpifs(listing.join('\r\n'));
+  assert.equal(mountpoint, '/firmware');
+  assert.deepEqual(entries.map(({ path }) => path), ['/', '/etc  ', '/etc/boot.conf', '/etc/boot.conf\u00a0']);
+});
+
 test('requires the SDK trailer and each relevant checksum record in order', () => {
   assert.throws(() => parseDumpifs(sdkListing.slice(0, -1).join('\n')), /Incomplete.*checksum/);
   assert.throws(() => parseDumpifs(sdkBootListing.slice(0, -2).join('\n')), /Incomplete.*checksum/);
